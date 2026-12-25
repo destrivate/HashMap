@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdlib>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,7 +21,7 @@ typedef struct {
     size_t size;
 } HashMap;
 
-static unsigned long hash_str_djb2(const char* str) {
+static inline unsigned long hash_str_djb2(const char* str) {
     unsigned long hash = 5381;
     int c;
     while ((c = (unsigned char)*str++)) {
@@ -29,7 +30,7 @@ static unsigned long hash_str_djb2(const char* str) {
     return hash;
 }
 
-static HashMap* hashmap_create() {
+static inline HashMap* hashmap_create() {
     HashMap* map = (HashMap*)malloc(sizeof(HashMap));
     if (!map) return NULL;
 
@@ -43,7 +44,7 @@ static HashMap* hashmap_create() {
     return map;
 }
 
-static bool hashmap_resize(HashMap* map) {
+static inline bool hashmap_resize(HashMap* map) {
     size_t new_cap = map->capacity * 2;
     MapNode** new_buckets = (MapNode**)calloc(new_cap, sizeof(MapNode*));
     if (!new_buckets) return false;
@@ -66,7 +67,7 @@ static bool hashmap_resize(HashMap* map) {
     return true;
 }
 
-static bool hashmap_set(HashMap* map, const char *key, const char* value) {
+static inline bool hashmap_set(HashMap* map, const char *key, const char* value) {
     if (!map || !key) return false;
 
     if ((double)(map->size + 1) / map->capacity >= MAP_LOAD_FACTOR) {
@@ -78,7 +79,6 @@ static bool hashmap_set(HashMap* map, const char *key, const char* value) {
 
     while (curr) {
         if (strcmp(curr->key, key) == 0) {
-            curr->value = strdup(value);
             return true;
         }
         curr = curr->next;
@@ -101,7 +101,7 @@ static bool hashmap_set(HashMap* map, const char *key, const char* value) {
     return true;
 }
 
-static char* hashmap_get(HashMap* map, const char* key) {
+static inline char* hashmap_get(HashMap* map, const char* key) {
     if (!map || !key) return NULL;
 
     size_t idx = hash_str_djb2(key) & (map->capacity - 1);
@@ -116,7 +116,7 @@ static char* hashmap_get(HashMap* map, const char* key) {
     return NULL;
 }
 
-static void hashmap_free(HashMap* map) {
+static inline void hashmap_free(HashMap* map) {
     if (!map) {
         return;
     }
@@ -126,6 +126,7 @@ static void hashmap_free(HashMap* map) {
         while (node) {
             MapNode* next = node->next;
             free(node->key);
+            free(node->value);
             free(node);
             node = next;
         }
