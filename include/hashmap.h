@@ -68,7 +68,7 @@ static inline bool hashmap_resize(HashMap* map) {
 }
 
 static inline bool hashmap_set(HashMap* map, const char *key, const char* value) {
-    if (!map || !key) return false;
+    if (!map || !key || !value || map->capacity == 0) return false;
 
     if ((double)(map->size + 1) / map->capacity >= MAP_LOAD_FACTOR) {
         if (!hashmap_resize(map)) return false;
@@ -79,6 +79,7 @@ static inline bool hashmap_set(HashMap* map, const char *key, const char* value)
 
     while (curr) {
         if (strcmp(curr->key, key) == 0) {
+            curr->key = strdup(value);
             return true;
         }
         curr = curr->next;
