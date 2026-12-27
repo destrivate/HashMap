@@ -102,7 +102,7 @@ static inline bool hashmap_set(HashMap* map, const char *key, const char* value)
     return true;
 }
 
-static inline char* hashmap_get(HashMap* map, const char* key) {
+static inline const char* hashmap_get(HashMap* map, const char* key) {
     if (!map || !key) return NULL;
 
     size_t idx = hash_str_djb2(key) & (map->capacity - 1);
