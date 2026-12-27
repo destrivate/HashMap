@@ -122,7 +122,7 @@ static inline void hashmap_free(HashMap* map) {
         return;
     }
 
-    for (int i = 0; i < map->capacity; i++) {
+    for (size_t i = 0; i < map->capacity; i++) {
         MapNode* node = map->buckets[i];
         while (node) {
             MapNode* next = node->next;
