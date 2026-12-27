@@ -79,7 +79,10 @@ static inline bool hashmap_set(HashMap* map, const char *key, const char* value)
 
     while (curr) {
         if (strcmp(curr->key, key) == 0) {
-            curr->key = strdup(value);
+            char* new_val = strdup(value);
+            if (!new_val) return false;
+            free(curr->value);
+            curr->value = new_val;
             return true;
         }
         curr = curr->next;
